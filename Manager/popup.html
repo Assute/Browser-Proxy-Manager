@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>代理设置</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #6366F1;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-700: #374151;
+      --white: #FFFFFF;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --radius: 8px;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      width: 360px;
+      padding: 16px;
+      background-color: var(--gray-100);
+    }
+    .container {
+      background-color: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 16px;
+    }
+    .proxy-type-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .form-panel {
+      display: none;
+    }
+    .form-panel.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .toggle label {
+      margin: 0 12px 0 0;
+      font-weight: 500;
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--gray-200);
+      transition: .4s;
+      border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--gray-700);
+      transition: border-color 0.2s;
+    }
+    input::placeholder, select option {
+      color: #9CA3AF;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+        select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background-color: var(--primary-light);
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .status-container {
+      margin-top: 12px;
+    }
+    .status-text {
+      font-size: 12px;
+      color: #6B7280;
+      margin-top: 4px;
+      text-align: center;
+    }
+    #proxyIp {
+      color: var(--primary);
+      font-weight: 500;
+    }
+    #remainingTime {
+      color: #10B981;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">代理设置</div>
+    
+    <!-- 代理类型切换标签 -->
+    <div class="proxy-type-tabs">
+      <div class="tab active" data-tab="manual">手动代理</div>
+      <div class="tab" data-tab="api">API代理</div>
+    </div>
+
+    <!-- 手动代理配置面板 -->
+    <div class="form-panel active" id="manual-panel">
+      <div class="toggle">
+        <label for="manualProxyEnabled">启用手动代理</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="manualProxyEnabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="proxyType">代理类型</label>
+        <select id="proxyType">
+          <option value="http">HTTP</option>
+          <option value="https">HTTPS</option>
+          <option value="socks5">SOCKS5</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="proxyHost">代理主机</label>
+        <input type="text" id="proxyHost" placeholder="例如: 127.0.0.1">
+      </div>
+
+      <div class="form-group">
+        <label for="proxyPort">代理端口</label>
+        <input type="number" id="proxyPort" placeholder="例如: 1080">
+      </div>
+
+      <div class="form-group">
+        <label for="proxyUsername">用户名 (可选)</label>
+        <input type="text" id="proxyUsername" placeholder="请输入用户名">
+      </div>
+
+      <div class="form-group">
+        <label for="proxyPassword">密码 (可选)</label>
+        <input type="password" id="proxyPassword" placeholder="请输入密码">
+      </div>
+
+      <button id="saveManualBtn">保存手动设置</button>
+    </div>
+
+    <!-- API代理配置面板 -->
+    <div class="form-panel" id="api-panel">
+      <div class="toggle">
+        <label for="apiProxyEnabled">启用API代理</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="apiProxyEnabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="proxyApiUrl">代理API链接</label>
+        <input type="text" id="proxyApiUrl" placeholder="例如: https://api.example.com/get-proxy">
+      </div>
+
+      <div class="form-group">
+        <label for="proxyExpireTime">IP失效时间</label>
+        <select id="proxyExpireTime">
+          <option value="60">1分钟</option>
+          <option value="180">3分钟</option>
+          <option value="300">5分钟</option>
+          <option value="600">10分钟</option>
+          <option value="1800">30分钟</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="apiProxyType">代理类型</label>
+        <select id="apiProxyType">
+          <option value="http">HTTP</option>
+          <option value="https">HTTPS</option>
+          <option value="socks5">SOCKS5</option>
+        </select>
+      </div>
+
+      <button id="saveApiBtn">保存API设置</button>
+      <!-- 状态显示区域 -->
+      <div class="status-container">
+        <div class="status-text" id="apiStatus">当前状态：未启用</div>
+        <div class="status-text" id="proxyIp"></div>
+        <div class="status-text" id="remainingTime"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
